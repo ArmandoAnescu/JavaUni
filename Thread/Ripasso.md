@@ -78,3 +78,27 @@ while ((bytesRead = pis.read(buffer)) > 0) {
 ```
 
 **Explanation:** `read(buffer)` returns the number of bytes actually received. Only the first `bytesRead` bytes should be converted to text; the loop must also stop when `read()` returns `-1`.
+```java
+//Sensor
+ObjectOutputStream oos = new ObjectOutputStream(pos);
+
+oos.writeObject(Float.valueOf(temperature));
+oos.flush();
+//Actuator
+ObjectInputStream ois = new ObjectInputStream(pis);
+try {
+    while (true) {
+        Float temperature = (Float) ois.readObject();
+
+        if (temperature < targetTemperature) {
+            System.out.println("Accendere riscaldamento");
+        }
+    }
+} catch (EOFException e) {
+    // Fine comunicazione
+} catch (IOException | ClassNotFoundException e) {
+    e.printStackTrace();
+}
+
+```
+Another valid alternative
